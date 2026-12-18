@@ -22,6 +22,7 @@ class FetchedResponse:
     url: str
     status_code: int
     headers: dict[str, str]
+    set_cookie_headers: tuple[str, ...]
     body: bytes
 
 
@@ -155,6 +156,7 @@ def fetch_url(
                     url=str(response.url),
                     status_code=response.status_code,
                     headers=dict(response.headers),
+                    set_cookie_headers=tuple(response.headers.get_list("set-cookie")),
                     body=bytes(body),
                 )
 

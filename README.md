@@ -2,17 +2,22 @@
 
 **Passive web security configuration scanner built with Python.**
 
-SentinelScan is a command-line tool that audits HTTP security headers on authorized public web targets. It identifies missing security headers and provides actionable recommendations.
+SentinelScan is a command-line tool that audits HTTP security headers and cookie security attributes on authorized public web targets. It identifies missing security configurations and provides actionable recommendations.
 
 ## Features
 
-- Passive HTTP and HTTPS security header auditing.
+- Passive HTTP and HTTPS security configuration auditing.
 - Detection of missing security headers:
   - HTTP Strict Transport Security (HSTS)
   - Content Security Policy (CSP)
   - X-Content-Type-Options
   - Referrer-Policy
   - Permissions-Policy
+- Cookie security attribute auditing:
+  - HttpOnly
+  - Secure
+  - SameSite
+- Independent analysis of multiple `Set-Cookie` headers.
 - Public IP validation and DNS resolution checks.
 - Pinned IP connections to mitigate DNS rebinding and SSRF risks.
 - TLS certificate verification.

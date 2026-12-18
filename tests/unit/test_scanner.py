@@ -9,8 +9,9 @@ def test_scan_target_returns_security_findings(monkeypatch):
     response = FetchedResponse(
         url="https://example.com",
         status_code=200,
-        headers={"content-type": "text/html"},
-        body=b"<html></html>",
+        headers={},
+        set_cookie_headers=(),
+        body=b"",
     )
 
     monkeypatch.setattr(
@@ -42,3 +43,32 @@ def test_scan_target_propagates_request_errors(monkeypatch):
 
     with pytest.raises(ScanRequestError, match="HTTP request failed"):
         scan_target("https://example.com")
+
+
+def test_scan_target_combines_header_and_cookie_findings(monkeypatch):
+    response = FetchedResponse(
+        url="https://example.com",
+        status_code=200,
+        headers={},
+        set_cookie_headers=("session=abc123; Secure",),
+        body=b"",
+    )
+
+    monkeypatch.setattr(
+        "sentinelscan.scanner.fetch_url",
+        lambda target: response,
+    )
+
+    result = scan_target("https://example.com")
+
+    finding_ids = {finding.check_id for finding in result.findings}
+
+    # Five missing security headers.
+    assert len(result.findings) == 7
+
+    # Cookie-specific findings.
+    assert "COOKIE_HTTPONLY" in finding_ids
+    assert "COOKIE_SAMESITE" in finding_ids
+
+    # Existing header analysis remains active.
+    assert "missing-strict-transport-security" in finding_ids

@@ -242,3 +242,28 @@ def test_rejects_unsupported_content_encoding(
 
     with pytest.raises(ScanRequestError, match="Compressed responses"):
         fetch_url("https://example.com")
+
+
+def test_preserves_multiple_set_cookie_headers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    allow_test_target(monkeypatch)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            headers=[
+                ("Set-Cookie", "session=abc123; HttpOnly; Secure"),
+                ("Set-Cookie", "tracking=xyz789; Secure"),
+            ],
+            stream=httpx.ByteStream(b"OK"),
+        )
+
+    use_mock_transport(monkeypatch, handler)
+
+    result = fetch_url("https://example.com")
+
+    assert result.set_cookie_headers == (
+        "session=abc123; HttpOnly; Secure",
+        "tracking=xyz789; Secure",
+    )
