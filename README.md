@@ -23,7 +23,9 @@ SentinelScan is a command-line tool that audits HTTP security headers and cookie
 - TLS certificate verification.
 - Redirects disabled by default.
 - Configurable response size and request timeout limits.
-- JSON report export.
+- Structured JSON report generation.
+- JSON report export through the CLI using `--output`.
+- Unicode-preserving JSON serialization.
 - Automated tests with pytest and coverage reporting.
 
 ## Requirements

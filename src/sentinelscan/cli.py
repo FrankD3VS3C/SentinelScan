@@ -4,6 +4,7 @@ from pathlib import Path
 import typer
 
 from sentinelscan.client import ScanRequestError
+from sentinelscan.reports.json import generate_json_report
 from sentinelscan.scanner import scan_target
 
 app = typer.Typer(
@@ -58,7 +59,7 @@ def scan(
     if output is not None:
         try:
             output.write_text(
-                result.model_dump_json(indent=2) + "\n",
+                generate_json_report(result) + "\n",
                 encoding="utf-8",
             )
         except OSError as exc:
